@@ -1,3 +1,4 @@
+
 /* ==========================================
    EVERGREEN MATHS — STUDY PLATFORM
    Supabase + secure code-only admin
@@ -570,34 +571,31 @@ function updateFileAccept() {
     : ".pdf,application/pdf";
 }
 
-
 const VIDEO_PART_SIZE = 45 * 1024 * 1024;
 
-function uploadTusPart(blob, signed, partName, mimeType, onProgress) {
-  if (!window.tus?.Upload) throw new Error("Resumable upload library did not load. Refresh the page.");
-  const projectRef = "bzcoxyahntzsyarazzld";
-  const endpoint = `https://${projectRef}.storage.supabase.co/storage/v1/upload/resumable`;
+/* ---------- FIXED SIGNED VIDEO PART UPLOAD ---------- */
 
-  return new Promise((resolve, reject) => {
-    const upload = new tus.Upload(blob, {
-      endpoint,
-      retryDelays: [0, 1000, 3000, 5000, 10000],
-      chunkSize: 6 * 1024 * 1024,
-      headers: { apikey: SUPABASE_KEY, "x-signature": signed.token },
-      metadata: {
-        bucketName: BUCKET_NAME,
-        objectName: signed.path,
+async function uploadTusPart(blob, signed, partName, mimeType, onProgress) {
+  if (!signed?.path || !signed?.token) {
+    throw new Error("The server did not return a valid signed upload URL.");
+  }
+
+  const { data, error } = await db.storage
+    .from(BUCKET_NAME)
+    .uploadToSignedUrl(
+      signed.path,
+      signed.token,
+      blob,
+      {
         contentType: mimeType || "video/mp4",
         cacheControl: "3600"
-      },
-      uploadDataDuringCreation: true,
-      removeFingerprintOnSuccess: true,
-      onError: reject,
-      onProgress: (sent, total) => onProgress(total ? sent / total : 0),
-      onSuccess: () => resolve(signed.path)
-    });
-    upload.start();
-  });
+      }
+    );
+
+  if (error) throw error;
+
+  onProgress(1);
+  return data.path || signed.path;
 }
 
 async function uploadChunkedVideo(file, subjectId, title, description, onProgress) {
@@ -612,25 +610,39 @@ async function uploadChunkedVideo(file, subjectId, title, description, onProgres
     const blob = file.slice(start, end, file.type || "video/mp4");
 
     onProgress((completedBytes / file.size) * 100, `Uploading part ${index + 1} of ${count}…`);
+
     const signed = await edgeRequest("create-upload-url", {
       fileName: `${file.name}.part-${index + 1}`,
       fileSize: blob.size,
       folder
     });
+
     const path = await uploadTusPart(
-      blob, signed, `${file.name}.part-${index + 1}`, file.type || "video/mp4",
-      fraction => onProgress(((completedBytes + blob.size * fraction) / file.size) * 100,
-        `Uploading part ${index + 1} of ${count}…`)
+      blob,
+      signed,
+      `${file.name}.part-${index + 1}`,
+      file.type || "video/mp4",
+      fraction => onProgress(
+        ((completedBytes + blob.size * fraction) / file.size) * 100,
+        `Uploading part ${index + 1} of ${count}…`
+      )
     );
+
     parts.push({ index, path, size: blob.size });
     completedBytes += blob.size;
   }
 
   onProgress(99, "Saving lesson and video manifest…");
+
   const result = await edgeRequest("publish-chunked-video", {
-    subjectId, title, description, totalSize: file.size,
-    mimeType: file.type || "video/mp4", parts
+    subjectId,
+    title,
+    description,
+    totalSize: file.size,
+    mimeType: file.type || "video/mp4",
+    parts
   });
+
   onProgress(100, "Upload complete.");
   return result.lessonId;
 }
@@ -651,18 +663,25 @@ async function uploadContent(event) {
 
   try {
     if (!file || !subjectId || !title) throw new Error("Complete the form and choose a file.");
+
     if (type === "video" && file.type && !file.type.startsWith("video/")) {
       throw new Error("For a recorded lesson, choose a video file.");
     }
+
     if (type !== "video" && file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
       throw new Error("Notes and DPP uploads must be PDF files.");
     }
 
     if (type === "video") {
       if (file.size <= 0) throw new Error("The selected video is empty.");
+
       status.textContent = "Splitting video into upload parts… keep this tab open.";
+
       await uploadChunkedVideo(
-        file, subjectId, title, $("emContentDescription").value.trim(),
+        file,
+        subjectId,
+        title,
+        $("emContentDescription").value.trim(),
         (value, message) => {
           progress.style.width = `${Math.min(100, value)}%`;
           status.textContent = message;
@@ -670,7 +689,12 @@ async function uploadContent(event) {
       );
     } else {
       status.textContent = "Uploading PDF…";
-      const path = await uploadPrivateFile(file, value => progress.style.width = `${value}%`);
+
+      const path = await uploadPrivateFile(
+        file,
+        value => progress.style.width = `${value}%`
+      );
+
       await adminInsert("materials", {
         subject_id: subjectId,
         title,
@@ -700,4 +724,5 @@ async function uploadContent(event) {
 async function initialiseStudyPlatform() {
   await loadBatches();
 }
+
 initialiseStudyPlatform();
