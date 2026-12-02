@@ -1,0 +1,462 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071b16">
+    <title>Study | EVERGREEN MATHS</title>
+
+    <link rel="stylesheet" href="study.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar" id="sidebar">
+        <a href="index.html" class="brand">
+            <div class="brand-icon">π</div>
+            <div>
+                <strong>EVERGREEN</strong>
+                <span>LEARNING PLATFORM</span>
+            </div>
+        </a>
+
+        <div class="sidebar-label">MENU</div>
+
+        <button class="nav-item active" data-page="home">
+            <span>⌂</span> Overview
+        </button>
+
+        <button class="nav-item" data-page="batches">
+            <span>▤</span> Explore Batches
+        </button>
+
+        <button class="nav-item" data-page="materials">
+            <span>▧</span> Study Materials
+        </button>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <div class="help-icon">✦</div>
+                <strong>Keep learning.</strong>
+                <p>Every lesson takes you one step forward.</p>
+            </div>
+
+            <a href="about.html" class="nav-item">
+                <span>ⓘ</span> About Us
+            </a>
+
+            <button class="nav-item admin-entry" id="adminEntry">
+                <span>⚙</span> Sir's Dashboard
+            </button>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <button class="mobile-menu" id="mobileMenu">☰</button>
+
+            <div class="breadcrumb">
+                <span>EVERGREEN MATHS</span>
+                <span class="breadcrumb-divider">/</span>
+                <strong id="pageName">Overview</strong>
+            </div>
+
+            <div class="top-actions">
+                <div class="online-status">
+                    <span></span> Online platform
+                </div>
+                <button class="profile-button" title="Student">S</button>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <!-- HOME PAGE -->
+            <section class="page-section active" id="homePage">
+
+                <div class="welcome-banner">
+                    <div class="welcome-content">
+                        <div class="eyebrow">
+                            <span class="eyebrow-dot"></span>
+                            YOUR LEARNING SPACE
+                        </div>
+
+                        <h1>Learn something<br><span>extraordinary.</span></h1>
+
+                        <p>
+                            Explore lessons, discover new subjects and
+                            make every day count with EVERGREEN MATHS.
+                        </p>
+
+                        <button class="primary-button" data-goto="batches">
+                            Explore Batches <span>→</span>
+                        </button>
+                    </div>
+
+                    <div class="welcome-art">
+                        <div class="art-circle circle-one"></div>
+                        <div class="art-circle circle-two"></div>
+                        <div class="math-symbol symbol-one">π</div>
+                        <div class="math-symbol symbol-two">∑</div>
+                        <div class="math-symbol symbol-three">∞</div>
+                        <div class="art-center">E<span>M</span></div>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">DISCOVER</div>
+                        <h2>Your learning dashboard</h2>
+                        <p>Everything you need, organised in one place.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">▤</div>
+                        <div class="stat-number" id="batchCount">—</div>
+                        <div class="stat-label">Available batches</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">▶</div>
+                        <div class="stat-number">Recorded</div>
+                        <div class="stat-label">Video lessons</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">▧</div>
+                        <div class="stat-number">Resources</div>
+                        <div class="stat-label">Notes and DPPs</div>
+                    </div>
+                </div>
+
+                <div class="section-heading section-heading-row">
+                    <div>
+                        <div class="eyebrow">START LEARNING</div>
+                        <h2>Featured batches</h2>
+                    </div>
+                    <button class="text-button" data-goto="batches">
+                        View all →
+                    </button>
+                </div>
+
+                <div class="batch-grid" id="featuredBatches">
+                    <div class="loading-card">Loading batches...</div>
+                </div>
+
+                <div class="quote-banner">
+                    <div class="quote-mark">“</div>
+                    <div>
+                        <h3>Excellence starts with understanding.</h3>
+                        <p>Learn with Dr. Pawan Sir</p>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ALL BATCHES -->
+            <section class="page-section" id="batchesPage">
+
+                <div class="page-intro">
+                    <div class="eyebrow">LEARNING LIBRARY</div>
+                    <h1>Explore <span>batches.</span></h1>
+                    <p>Find your batch and continue your learning journey.</p>
+                </div>
+
+                <div class="search-box">
+                    <span>⌕</span>
+                    <input
+                        type="search"
+                        id="batchSearch"
+                        placeholder="Search batches..."
+                    >
+                    <kbd>SEARCH</kbd>
+                </div>
+
+                <div class="results-label" id="batchResultsLabel">
+                    Available batches
+                </div>
+
+                <div class="batch-grid" id="allBatches">
+                    <div class="loading-card">Loading batches...</div>
+                </div>
+
+            </section>
+
+
+            <!-- BATCH DETAILS -->
+            <section class="page-section" id="batchDetailsPage">
+
+                <button class="back-button" data-goto="batches">
+                    ← Back to batches
+                </button>
+
+                <div class="detail-banner">
+                    <div class="eyebrow">BATCH DETAILS</div>
+                    <h1 id="detailBatchTitle">Batch name</h1>
+                    <p id="detailBatchDescription">Batch description</p>
+                </div>
+
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">COURSE CONTENT</div>
+                        <h2>Subjects</h2>
+                    </div>
+                </div>
+
+                <div id="subjectList" class="subject-list">
+                    <div class="loading-card">Loading subjects...</div>
+                </div>
+
+            </section>
+
+
+            <!-- SUBJECT CONTENT -->
+            <section class="page-section" id="subjectPage">
+
+                <button class="back-button" id="backToBatch">
+                    ← Back to batch
+                </button>
+
+                <div class="page-intro">
+                    <div class="eyebrow">SUBJECT CONTENT</div>
+                    <h1 id="subjectTitle">Subject</h1>
+                    <p>Recorded classes and learning resources.</p>
+                </div>
+
+                <div class="content-tabs">
+                    <button class="content-tab active" data-tab="lessons">
+                        ▶ Lessons
+                    </button>
+                    <button class="content-tab" data-tab="notes">
+                        ▧ Notes
+                    </button>
+                    <button class="content-tab" data-tab="dpps">
+                        ✎ DPPs
+                    </button>
+                </div>
+
+                <div id="lessonsContent" class="resource-list">
+                    <div class="loading-card">Loading lessons...</div>
+                </div>
+
+                <div id="notesContent" class="resource-list hidden"></div>
+                <div id="dppsContent" class="resource-list hidden"></div>
+
+                <div id="videoPlayerArea" class="video-player-area hidden">
+                    <div class="video-placeholder">
+                        <span>▶</span>
+                        <p>Select a lesson to watch.</p>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- STUDY MATERIALS -->
+            <section class="page-section" id="materialsPage">
+
+                <div class="page-intro">
+                    <div class="eyebrow">YOUR RESOURCES</div>
+                    <h1>Study <span>materials.</span></h1>
+                    <p>Find notes and practice material from your batches.</p>
+                </div>
+
+                <div class="material-info">
+                    <div class="material-info-icon">▧</div>
+                    <div>
+                        <h3>Organised study resources</h3>
+                        <p>
+                            Open a batch, choose a subject and find its
+                            notes and Daily Practice Problems.
+                        </p>
+                    </div>
+                </div>
+
+                <button class="primary-button" data-goto="batches">
+                    Browse batches →
+                </button>
+
+            </section>
+
+
+            <!-- ADMIN LOGIN -->
+            <section class="page-section" id="adminLoginPage">
+
+                <div class="admin-login-wrapper">
+                    <div class="admin-login-card">
+                        <div class="admin-lock">⌑</div>
+
+                        <div class="eyebrow">RESTRICTED AREA</div>
+                        <h1>Admin <span>access.</span></h1>
+
+                        <p>
+                            This area is intended for authorised
+                            Evergreen Maths administrators.
+                        </p>
+
+                        <form id="adminLoginForm">
+                            <label for="adminCode">Admin access code</label>
+
+                            <input
+                                type="password"
+                                id="adminCode"
+                                placeholder="Enter access code"
+                                autocomplete="off"
+                                required
+                            >
+
+                            <button type="submit" class="primary-button full-button">
+                                Enter Dashboard →
+                            </button>
+
+                            <p id="loginError" class="error-message"></p>
+                        </form>
+
+                        <button class="back-button" data-goto="home">
+                            ← Return to study platform
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ADMIN DASHBOARD -->
+            <section class="page-section" id="adminPage">
+
+                <div class="admin-heading">
+                    <div>
+                        <div class="eyebrow">ADMINISTRATION</div>
+                        <h1>Welcome, <span>Sir.</span></h1>
+                        <p>Manage your learning platform.</p>
+                    </div>
+
+                    <button class="logout-button" id="adminLogout">
+                        Log out
+                    </button>
+                </div>
+
+                <div class="admin-warning">
+                    <strong>Setup notice</strong>
+                    <p>
+                        This is the initial dashboard interface.
+                        Secure server-side admin verification and
+                        database write permissions must be configured
+                        before uploads and changes are enabled.
+                    </p>
+                </div>
+
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">▤</div>
+                        <div class="stat-number" id="adminBatchCount">0</div>
+                        <div class="stat-label">Batches</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">▶</div>
+                        <div class="stat-number">Video</div>
+                        <div class="stat-label">Lesson management</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">▧</div>
+                        <div class="stat-number">Files</div>
+                        <div class="stat-label">Notes and DPP</div>
+                    </div>
+                </div>
+
+                <div class="admin-panel">
+                    <div class="section-heading">
+                        <div>
+                            <div class="eyebrow">BATCH MANAGEMENT</div>
+                            <h2>Create a new batch</h2>
+                        </div>
+                    </div>
+
+                    <form id="createBatchForm" class="admin-form">
+                        <label>Batch name</label>
+                        <input
+                            type="text"
+                            placeholder="Example: Math King Batch"
+                            required
+                        >
+
+                        <label>Description</label>
+                        <textarea
+                            placeholder="Write a short batch description..."
+                            rows="3"
+                        ></textarea>
+
+                        <button type="submit" class="primary-button" disabled>
+                            Create batch
+                        </button>
+                    </form>
+
+                    <p class="setup-pending">
+                        <span></span>
+                        Waiting for secure admin backend configuration.
+                    </p>
+                </div>
+
+                <div class="admin-panel">
+                    <div class="section-heading">
+                        <div>
+                            <div class="eyebrow">CONTENT MANAGEMENT</div>
+                            <h2>Upload learning material</h2>
+                        </div>
+                    </div>
+
+                    <div class="upload-options">
+                        <div class="upload-option">
+                            <div class="upload-option-icon">▶</div>
+                            <h3>Recorded videos</h3>
+                            <p>Upload recorded classes to a subject.</p>
+                        </div>
+
+                        <div class="upload-option">
+                            <div class="upload-option-icon">▧</div>
+                            <h3>Notes</h3>
+                            <p>Upload PDFs and study notes.</p>
+                        </div>
+
+                        <div class="upload-option">
+                            <div class="upload-option-icon">✎</div>
+                            <h3>DPPs</h3>
+                            <p>Upload Daily Practice Problems.</p>
+                        </div>
+                    </div>
+
+                    <p class="setup-pending">
+                        <span></span>
+                        Uploading will be enabled after secure permissions
+                        are configured.
+                    </p>
+                </div>
+
+            </section>
+
+        </div>
+
+        <footer class="footer">
+            <div>© 2026 EVERGREEN MATHS</div>
+            <div>Built for curious minds. <span>✦</span></div>
+        </footer>
+
+    </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="study.js"></script>
+</body>
+</html>

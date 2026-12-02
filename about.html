@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080f0c">
+  <title>About Us | EVERGREEN MATHS</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #080f0c;
+      color: #f4f7f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 22px 8%;
+      border-bottom: 1px solid #203329;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      color: #42d392;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    header a {
+      color: #c5d5cc;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    header a:hover {
+      color: #42d392;
+    }
+
+    main {
+      width: min(850px, 90%);
+      margin: auto;
+      padding: 75px 0;
+      text-align: center;
+    }
+
+    .tag {
+      color: #42d392;
+      font-size: 12px;
+      letter-spacing: 3px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(36px, 7vw, 58px);
+      margin-bottom: 22px;
+    }
+
+    h1 span {
+      color: #42d392;
+    }
+
+    .intro {
+      color: #a9bbb0;
+      font-size: 17px;
+      line-height: 1.8;
+      max-width: 680px;
+      margin: auto;
+    }
+
+    .card {
+      margin-top: 28px;
+      padding: 30px;
+      border: 1px solid #263d30;
+      border-radius: 18px;
+      background: #101b15;
+      text-align: left;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #42d392;
+    }
+
+    .card h2 {
+      color: #42d392;
+      margin-bottom: 14px;
+      font-size: 22px;
+    }
+
+    .card p {
+      color: #b7c7bd;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+
+    .creator {
+      border-color: #326b4c;
+      background: linear-gradient(135deg, #102219, #101b15);
+    }
+
+    .creator strong {
+      color: #42d392;
+    }
+
+    .role {
+      display: inline-block;
+      margin-bottom: 13px;
+      padding: 6px 11px;
+      border-radius: 20px;
+      background: #193b29;
+      color: #42d392;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .back {
+      display: inline-block;
+      margin-top: 35px;
+      padding: 13px 25px;
+      border-radius: 9px;
+      background: #42d392;
+      color: #07130c;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .back:hover {
+      background: #65e6aa;
+      transform: translateY(-2px);
+    }
+
+    footer {
+      text-align: center;
+      padding: 22px;
+      color: #718278;
+      font-size: 12px;
+      border-top: 1px solid #203329;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 18px 5%;
+      }
+
+      .logo {
+        font-size: 17px;
+      }
+
+      main {
+        padding: 55px 0;
+      }
+
+      .card {
+        padding: 23px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">EVERGREEN MATHS</div>
+    <a href="study.html">Home</a>
+  </header>
+
+  <main>
+
+    <div class="tag">ABOUT US</div>
+
+    <h1>Learning Made <span>Better.</span></h1>
+
+    <p class="intro">
+      Welcome to EVERGREEN MATHS — a learning platform
+      designed to make quality education more accessible,
+      organised, and convenient for students.
+    </p>
+
+    <section class="card">
+      <h2>Our Purpose</h2>
+      <p>
+        EVERGREEN MATHS brings lessons and study materials
+        together in one place. Students can explore batches,
+        watch recorded lectures, and access notes and DPPs
+        whenever they need them.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Guided by Pawan Sir</h2>
+      <p>
+        Our platform is built around Pawan Sir's teaching
+        and learning resources, helping students stay
+        organised and focused on their studies.
+      </p>
+    </section>
+
+    <section class="card creator">
+      <span class="role">CREATOR & DEVELOPER</span>
+      <h2>Meet the Creator</h2>
+      <p>
+        <strong>Arnav</strong> — the creator and developer
+        behind EVERGREEN MATHS. Responsible for bringing
+        the platform to life through design, development,
+        and technology, with the goal of making learning
+        simpler and more accessible.
+      </p>
+    </section>
+
+    <a class="back" href="study.html">Explore Learning →</a>
+
+  </main>
+
+  <footer>
+    © 2026 EVERGREEN MATHS. All rights reserved.
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#022c22">
+<title>EVERGREEN MATHS | Learn Beyond Limits</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--dark:#022c22;--green:#064e3b;--primary:#16a34a;--light:#4ade80;--white:#f0fdf4}
+html{scroll-behavior:smooth}
+body{min-height:100vh;font-family:'Outfit',sans-serif;color:white;background:#022c22;overflow-x:hidden}
+
+/* BACKGROUND */
+.background{position:fixed;inset:0;z-index:-3;background:radial-gradient(ellipse at 15% 20%,#087443 0%,transparent 45%),radial-gradient(ellipse at 85% 80%,#14532d 0%,transparent 45%),linear-gradient(135deg,#011c16,#064e3b,#022c22)}
+.grid{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.12;background-image:linear-gradient(rgba(255,255,255,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.15) 1px,transparent 1px);background-size:50px 50px;mask-image:linear-gradient(to bottom,black,transparent)}
+
+/* FLOATING SYMBOLS */
+.symbol{position:fixed;z-index:-1;color:rgba(134,239,172,.12);font-weight:800;pointer-events:none;animation:float 9s ease-in-out infinite}
+.s1{top:20%;left:8%;font-size:65px}
+.s2{top:65%;left:85%;font-size:85px;animation-delay:-3s}
+.s3{top:78%;left:15%;font-size:55px;animation-delay:-5s}
+.s4{top:15%;left:78%;font-size:50px;animation-delay:-2s}
+.s5{top:48%;left:48%;font-size:40px;animation-delay:-6s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-35px) rotate(12deg)}}
+
+/* NAVIGATION */
+nav{width:min(1200px,92%);margin:22px auto 0;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:rgba(255,255,255,.07);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:appear .8s ease both}
+.logo{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:900;letter-spacing:1px}
+.logo-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;color:#022c22;font-size:23px;background:linear-gradient(135deg,#86efac,#16a34a);box-shadow:0 0 22px rgba(74,222,128,.3)}
+.nav-right{display:flex;align-items:center;gap:28px}
+.nav-right a{color:rgba(255,255,255,.75);text-decoration:none;font-size:14px;font-weight:500;transition:.3s}
+.nav-right a:hover{color:#86efac}
+.nav-btn{padding:11px 19px;border-radius:10px;background:#16a34a;color:white!important}
+.nav-btn:hover{background:#22c55e;transform:translateY(-3px);box-shadow:0 8px 25px rgba(34,197,94,.3)}
+
+/* HERO */
+.hero{width:min(1200px,92%);min-height:82vh;margin:auto;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:35px;padding:65px 0}
+.hero-content{max-width:650px;animation:heroIn 1s cubic-bezier(.2,.8,.2,1) both}
+.tag{display:inline-flex;align-items:center;gap:9px;padding:10px 18px;margin-bottom:28px;border:1px solid rgba(134,239,172,.25);border-radius:50px;color:#bbf7d0;background:rgba(34,197,94,.09);font-size:12px;font-weight:600;letter-spacing:1px}
+.tag-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 12px #4ade80;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.4;transform:scale(.7)}}
+h1{font-size:clamp(48px,6vw,78px);line-height:1.02;font-weight:900;letter-spacing:-4px}
+h1 span{display:block;background:linear-gradient(90deg,#86efac,#22c55e,#d9f99d);background-size:200%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gradient 5s linear infinite}
+@keyframes gradient{to{background-position:200%}}
+.description{max-width:540px;margin-top:25px;color:rgba(236,253,245,.75);font-size:18px;line-height:1.8}
+
+/* TEACHER INTRO */
+.teacher-intro{display:flex;align-items:center;gap:13px;margin-top:30px;padding:17px 20px;max-width:440px;border:1px solid rgba(134,239,172,.2);border-radius:14px;background:rgba(255,255,255,.06);transition:.35s ease}
+.teacher-intro:hover{background:rgba(34,197,94,.13);border-color:#4ade80;transform:translateX(6px)}
+.teacher-icon{width:45px;height:45px;flex-shrink:0;display:grid;place-items:center;border-radius:12px;color:#022c22;background:linear-gradient(135deg,#86efac,#22c55e);font-size:21px}
+.teacher-intro h3{font-size:17px;font-weight:800}
+.teacher-intro p{margin-top:3px;color:#86efac;font-size:12px;letter-spacing:.5px}
+
+/* BUTTONS */
+.buttons{display:flex;gap:15px;flex-wrap:wrap;margin-top:32px}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:10px;padding:16px 27px;border-radius:12px;text-decoration:none;font-family:inherit;font-size:15px;font-weight:700;transition:.3s}
+.btn-primary{color:#022c22;background:linear-gradient(135deg,#86efac,#22c55e);box-shadow:0 8px 30px rgba(34,197,94,.2)}
+.btn-primary:hover{transform:translateY(-5px);box-shadow:0 15px 35px rgba(34,197,94,.4)}
+.btn-secondary{color:white;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06)}
+.btn-secondary:hover{background:rgba(255,255,255,.15);border-color:#86efac;transform:translateY(-5px)}
+
+/* TEACHER PHOTO */
+.teacher-visual{position:relative;display:flex;justify-content:center;align-items:center;min-height:570px;animation:photoIn 1.2s ease both}
+.photo-glow{position:absolute;width:420px;height:420px;border-radius:50%;background:#16a34a;filter:blur(100px);opacity:.23}
+.photo-frame{position:relative;width:min(100%,410px);height:530px;border-radius:30px;overflow:hidden;border:1px solid rgba(134,239,172,.4);background:linear-gradient(145deg,#166534,#022c22);box-shadow:0 25px 80px rgba(0,0,0,.4),0 0 45px rgba(34,197,94,.13);transition:.5s cubic-bezier(.2,.8,.2,1)}
+.photo-frame:hover{transform:translateY(-10px) scale(1.015);box-shadow:0 35px 90px rgba(0,0,0,.45),0 0 55px rgba(74,222,128,.25)}
+.pawan-photo{width:100%;height:100%;display:block;object-fit:cover;object-position:center top;transition:transform .7s ease}
+.photo-frame:hover .pawan-photo{transform:scale(1.045)}
+.photo-overlay{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(1,28,22,.95) 0%,rgba(1,28,22,.5) 18%,transparent 48%)}
+.photo-caption{position:absolute;bottom:25px;left:25px;right:20px;z-index:2}
+.photo-caption span{display:inline-block;padding:6px 12px;margin-bottom:10px;border:1px solid rgba(134,239,172,.3);border-radius:50px;color:#bbf7d0;background:rgba(34,197,94,.17);font-size:11px;font-weight:700;letter-spacing:1px;backdrop-filter:blur(10px)}
+.photo-caption h2{font-size:29px;font-weight:900}
+.photo-caption p{margin-top:5px;color:#86efac;font-size:13px}
+
+/* FLOATING LABEL */
+.photo-badge{position:absolute;z-index:3;top:65px;left:-25px;padding:14px 18px;border:1px solid rgba(134,239,172,.25);border-radius:13px;background:rgba(255,255,255,.1);backdrop-filter:blur(15px);box-shadow:0 10px 30px rgba(0,0,0,.2);animation:badgeFloat 4s ease-in-out infinite}
+.photo-badge strong{display:block;font-size:14px;color:#bbf7d0}
+.photo-badge small{display:block;margin-top:3px;color:rgba(255,255,255,.7);font-size:11px}
+@keyframes badgeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes photoIn{from{opacity:0;transform:translateX(45px)}to{opacity:1;transform:translateX(0)}}
+
+/* SUBJECTS */
+.subject-section{width:min(1100px,92%);margin:0 auto 75px;text-align:center}
+.subject-section h2{font-size:25px;font-weight:800}
+.subject-section>p{margin-top:8px;color:rgba(255,255,255,.6);font-size:14px}
+.subjects{display:flex;flex-wrap:wrap;justify-content:center;gap:13px;margin-top:25px}
+.subject{padding:12px 19px;border:1px solid rgba(134,239,172,.18);border-radius:12px;color:#dcfce7;background:rgba(255,255,255,.05);font-size:14px;font-weight:600;transition:.3s}
+.subject:hover{transform:translateY(-5px);border-color:#4ade80;background:rgba(34,197,94,.15);box-shadow:0 10px 25px rgba(34,197,94,.12)}
+
+/* FOOTER */
+.bottom{width:min(1100px,90%);margin:0 auto 30px;padding:22px 10px;display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid rgba(255,255,255,.13);color:rgba(255,255,255,.55);font-size:13px}
+.clock{color:#bbf7d0;font-weight:600;font-variant-numeric:tabular-nums}
+@keyframes appear{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes heroIn{from{opacity:0;transform:translateY(35px)}to{opacity:1;transform:translateY(0)}}
+
+/* TABLET */
+@media(max-width:900px){
+.hero{grid-template-columns:1fr .85fr;gap:20px}
+h1{font-size:clamp(43px,6vw,62px)}
+.photo-frame{height:450px}
+.teacher-visual{min-height:490px}
+.photo-badge{left:-10px}
+}
+
+/* MOBILE */
+@media(max-width:650px){
+nav{padding:12px}
+.logo{font-size:15px}
+.logo-icon{width:36px;height:36px}
+.nav-right{gap:12px}
+.nav-right a:not(.nav-btn){display:none}
+.nav-btn{padding:10px 13px;font-size:12px!important}
+.hero{grid-template-columns:1fr;text-align:center;padding:60px 0 40px;gap:35px}
+.hero-content{margin:auto}
+h1{font-size:clamp(43px,11vw,65px);letter-spacing:-2.5px}
+.description{font-size:16px;margin-left:auto;margin-right:auto}
+.teacher-intro{margin-left:auto;margin-right:auto;text-align:left}
+.buttons{justify-content:center}
+.teacher-visual{min-height:430px}
+.photo-frame{width:min(85%,350px);height:430px}
+.photo-badge{top:35px;left:0}
+.photo-caption{text-align:left}
+.subject-section{margin-bottom:50px}
+.bottom{flex-direction:column;text-align:center}
+}
+
+/* SMALL MOBILE */
+@media(max-width:380px){
+.photo-frame{height:370px}
+.teacher-visual{min-height:380px}
+.photo-caption h2{font-size:24px}
+.btn{padding:14px 19px}
+}
+
+/* ACCESSIBILITY */
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+
+<body>
+
+<div class="background"></div>
+<div class="grid"></div>
+
+<div class="symbol s1">π</div>
+<div class="symbol s2">∑</div>
+<div class="symbol s3">√</div>
+<div class="symbol s4">∞</div>
+<div class="symbol s5">∫</div>
+
+<!-- NAVIGATION -->
+<nav>
+    <div class="logo">
+        <div class="logo-icon">π</div>
+        EVERGREEN MATHS
+    </div>
+
+    <div class="nav-right">
+        <a href="study.html">Study</a>
+        <a href="about.html" class="nav-btn">About Us ↗</a>
+    </div>
+</nav>
+
+<!-- HERO -->
+<main class="hero">
+
+    <div class="hero-content">
+
+        <div class="tag">
+            <span class="tag-dot"></span>
+            THINK DIFFERENTLY. LEARN SMARTER.
+        </div>
+
+        <h1>
+            LEARN MORE.
+            <span>ACHIEVE MORE.</span>
+        </h1>
+
+        <p class="description">
+            From Mathematics to Science, English to Social Studies,
+            explore every subject with clear concepts, better understanding
+            and smarter learning.
+        </p>
+
+        <div class="teacher-intro">
+            <div class="teacher-icon">✦</div>
+            <div>
+                <h3>Learn with Dr. Pawan Sir</h3>
+                <p>GUIDANCE THAT MAKES LEARNING BETTER</p>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <a href="study.html" class="btn btn-primary">
+                Start Learning <span>→</span>
+            </a>
+
+            <a href="about.html" class="btn btn-secondary">
+                About Us ↗
+            </a>
+        </div>
+
+    </div>
+
+    <!-- TEACHER PHOTO -->
+    <div class="teacher-visual">
+
+        <div class="photo-glow"></div>
+
+        <div class="photo-badge">
+            <strong>✦ Learn with the best</strong>
+            <small>EVERGREEN MATHS</small>
+        </div>
+
+        <div class="photo-frame">
+
+            <img
+                src="pawansir.png"
+                alt="Dr. Pawan Sir"
+                class="pawan-photo"
+            >
+
+            <div class="photo-overlay"></div>
+
+            <div class="photo-caption">
+                <span>YOUR LEARNING GUIDE</span>
+                <h2>Dr. Pawan Sir</h2>
+                <p>Making learning meaningful.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- SUBJECTS -->
+<section class="subject-section">
+    <h2>Explore Your Learning Journey</h2>
+    <p>Everything you need to keep learning and growing.</p>
+
+    <div class="subjects">
+        <div class="subject">Mathematics</div>
+        <div class="subject">Science</div>
+        <div class="subject">English</div>
+        <div class="subject">Social Studies</div>
+        <div class="subject">Practice & DPPs</div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bottom">
+    <span>© 2026 EVERGREEN MATHS. All rights reserved.</span>
+    <span class="clock" id="clock">Loading time...</span>
+    <span>Built for curious minds. ✦</span>
+</footer>
+
+<script>
+function updateClock() {
+    const now = new Date();
+    document.getElementById("clock").textContent =
+        now.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>
