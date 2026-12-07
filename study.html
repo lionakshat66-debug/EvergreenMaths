@@ -39,6 +39,9 @@
         <button class="nav-item" data-page="materials">
             <span>▧</span> Study Materials
         </button>
+        <button class="nav-item" data-page="chat">
+            <span>💬</span> Student Chat <span id="chatNavDot" class="chat-nav-dot hidden">●</span>
+        </button>
 
         <div class="sidebar-bottom">
             <div class="help-card">
@@ -289,6 +292,23 @@
             </section>
 
 
+            <!-- STUDENT CHAT -->
+            <section class="page-section" id="chatPage">
+              <div class="page-intro"><div class="eyebrow">STUDENT COMMUNITY</div><h1>Student <span>Chat.</span></h1><p>Talk with other learners. Messages automatically disappear after 2 minutes.</p></div>
+              <div class="chat-shell">
+                <div id="chatJoinPanel" class="chat-join">
+                  <h2>Join the conversation</h2><p>Choose a display name to enter the public student room.</p>
+                  <form id="chatJoinForm"><label for="chatDisplayName">Your display name</label><input id="chatDisplayName" maxlength="24" required placeholder="e.g. MathsLearner"><button class="primary-button" type="submit">Enter chat →</button></form>
+                </div>
+                <div id="chatRoom" class="hidden">
+                  <div class="chat-room-head"><div><strong>EVERGREEN Student Room</strong><p id="chatIdentity">You are chatting as a student</p></div><button id="chatNotifications" class="text-button" type="button">Enable notifications</button></div>
+                  <div id="chatMessages" class="chat-messages" aria-live="polite"><div class="empty-state">Loading recent messages...</div></div>
+                  <form id="chatSendForm" class="chat-send"><input id="chatMessageInput" maxlength="500" required placeholder="Write a message..."><button class="primary-button" type="submit">Send</button></form>
+                  <p class="chat-expiry-note">⏱ Messages are permanently deleted after 2 minutes.</p>
+                </div>
+              </div>
+            </section>
+
             <!-- ADMIN LOGIN -->
             <section class="page-section" id="adminLoginPage">
 
@@ -365,14 +385,14 @@
 
                     <div class="stat-card">
                         <div class="stat-icon">▶</div>
-                        <div class="stat-number">Video</div>
-                        <div class="stat-label">Lesson management</div>
+                        <div class="stat-number" id="adminLessonCount">—</div>
+                        <div class="stat-label">Video lessons</div>
                     </div>
 
                     <div class="stat-card">
                         <div class="stat-icon">▧</div>
-                        <div class="stat-number">Files</div>
-                        <div class="stat-label">Notes and DPP</div>
+                        <div class="stat-number" id="adminMaterialCount">—</div>
+                        <div class="stat-label">Notes and DPPs</div>
                     </div>
                 </div>
 
