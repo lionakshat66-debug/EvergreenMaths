@@ -111,7 +111,8 @@ const pages = {
   subject: "subjectPage",
   materials: "materialsPage",
   adminLogin: "adminLoginPage",
-  admin: "adminPage"
+  admin: "adminPage",
+  chat: "chatPage"
 };
 
 function showPage(page) {
@@ -129,7 +130,7 @@ function showPage(page) {
   const names = {
     home: "Overview", batches: "Explore Batches", batchDetails: "Batch Details",
     subject: "Subject Lessons", materials: "Study Materials",
-    adminLogin: "Admin Access", admin: "Admin Dashboard"
+    adminLogin: "Admin Access", admin: "Admin Dashboard", chat: "Student Chat"
   };
   if ($("pageName")) $("pageName").textContent = names[page] || "Study";
   $("sidebar")?.classList.remove("open");
@@ -409,7 +410,11 @@ $("adminLogout")?.addEventListener("click", () => {
 
 function buildAdminDashboard() {
   const adminPage = $("adminPage");
-  if (!adminPage || $("evergreenManager")) return;
+  if (!adminPage) return;
+  if ($("evergreenManager")) {
+    refreshAdminLists(); loadManageList(); loadAdminChat(); loadStorageUsage();
+    return;
+  }
 
   const manager = document.createElement("div");
   manager.id = "evergreenManager";
@@ -464,6 +469,26 @@ function buildAdminDashboard() {
       </form>
     </div>
     <div class="em-card">
+      <h3>Content control centre</h3>
+      <p class="em-muted">View, hide, publish or permanently delete existing lessons and materials.</p>
+      <div class="em-grid">
+        <div class="em-field"><label for="emManageType">Content type</label><select id="emManageType"><option value="batches">Batches</option><option value="subjects">Subjects</option><option value="lessons">Video lessons</option><option value="materials">Notes and DPPs</option></select></div>
+        <div class="em-field"><label>&nbsp;</label><button class="primary-button" type="button" id="emRefreshManage">Refresh list</button></div>
+      </div>
+      <div id="emManageList" class="em-muted">Loading content...</div>
+    </div>
+    <div class="em-card">
+      <h3>Student chat moderation</h3>
+      <p class="em-muted">Messages automatically expire after 2 minutes. Admin can remove a message immediately.</p>
+      <button class="primary-button" type="button" id="emRefreshChat">Refresh messages</button>
+      <div id="emChatAdminList" class="em-muted" style="margin-top:12px">Loading messages...</div>
+    </div>
+    <div class="em-card">
+      <h3>Storage usage</h3><div id="emStorageText" class="em-muted">Loading storage usage...</div>
+      <div class="em-progress"><span id="emStorageBar"></span></div>
+      <button class="primary-button" type="button" id="emRefreshStorage" style="margin-top:12px">Refresh storage</button>
+    </div>
+    <div class="em-card">
       <h3>Current published batches</h3>
       <div id="emBatchList" class="em-muted">Loading...</div>
     </div>
@@ -476,8 +501,13 @@ function buildAdminDashboard() {
   $("emSubjectBatch").addEventListener("change", () => refreshSubjectSelects());
   $("emUploadBatch").addEventListener("change", () => refreshSubjectSelects());
   $("emContentType").addEventListener("change", updateFileAccept);
+  $("emManageType").addEventListener("change", loadManageList);
+  $("emRefreshManage").addEventListener("click", loadManageList);
+  $("emRefreshChat").addEventListener("click", loadAdminChat);
+  $("emRefreshStorage").addEventListener("click", loadStorageUsage);
   updateFileAccept();
   refreshAdminLists();
+  loadManageList(); loadAdminChat(); loadStorageUsage();
 }
 
 async function refreshAdminLists() {
@@ -491,6 +521,12 @@ async function refreshAdminLists() {
   const batchOptions = (batches || []).map(batch =>
     `<option value="${escapeHTML(batch.id)}">${escapeHTML(batch.title)}</option>`
   ).join("");
+  const [lessonCount, materialCount] = await Promise.all([
+    db.from("lessons").select("id", {count:"exact",head:true}),
+    db.from("materials").select("id", {count:"exact",head:true})
+  ]);
+  if ($("adminLessonCount")) $("adminLessonCount").textContent = lessonCount.error ? "—" : lessonCount.count || 0;
+  if ($("adminMaterialCount")) $("adminMaterialCount").textContent = materialCount.error ? "—" : materialCount.count || 0;
   $("emSubjectBatch").innerHTML = batchOptions || '<option value="">Create a batch first</option>';
   $("emUploadBatch").innerHTML = batchOptions || '<option value="">Create a batch first</option>';
   $("emBatchList").innerHTML = batches?.length
@@ -726,3 +762,174 @@ async function initialiseStudyPlatform() {
 }
 
 initialiseStudyPlatform();
+
+
+/* ---------- Student chat, live pop-ups and 2-minute expiry ---------- */
+const CHAT_TABLE = "student_chat_messages";
+let chatName = "";
+const chatSessionId = crypto.randomUUID();
+let chatChannel = null;
+let seenChatIds = new Set();
+let chatLastActivity = Date.now();
+
+function chatPopup(name, message) {
+  const old = document.querySelector(".chat-pop");
+  if (old) old.remove();
+  const popup = document.createElement("div");
+  popup.className = "chat-pop";
+  popup.innerHTML = `<strong>${escapeHTML(name)} sent a message</strong><p>${escapeHTML(message)}</p>`;
+  document.body.appendChild(popup);
+  setTimeout(() => popup.remove(), 5000);
+}
+
+function renderChatMessages(messages) {
+  const box = $("chatMessages");
+  if (!box) return;
+  if (!messages.length) { box.innerHTML = '<div class="empty-state">No recent messages. Start the conversation!</div>'; return; }
+  box.innerHTML = messages.map(m => `<div class="chat-message ${m.sender_session === chatSessionId ? "mine" : ""}"><strong>${escapeHTML(m.display_name)}</strong>${escapeHTML(m.message)}<small>${new Date(m.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small></div>`).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+async function loadChatMessages() {
+  const { data, error } = await db.from(CHAT_TABLE).select("id,display_name,message,created_at")
+    .gt("created_at", new Date(Date.now() - 120000).toISOString()).order("created_at", {ascending:true}).limit(100);
+  if (error) { $("chatMessages").innerHTML = '<div class="empty-state">Chat is not configured yet. Ask the administrator to apply the chat SQL setup file.</div>'; console.error(error); return; }
+  (data || []).forEach(m => seenChatIds.add(m.id));
+  renderChatMessages(data || []);
+}
+
+function startChatRealtime() {
+  if (chatChannel) db.removeChannel(chatChannel);
+  chatChannel = db.channel("evergreen-student-chat")
+    .on("postgres_changes", {event:"INSERT",schema:"public",table:CHAT_TABLE}, payload => {
+      const m = payload.new;
+      if (!m || seenChatIds.has(m.id)) return;
+      seenChatIds.add(m.id);
+      const created = Date.parse(m.created_at);
+      if (!Number.isFinite(created) || Date.now() - created >= 120000) return;
+      loadChatMessages();
+      if (m.sender_session !== chatSessionId) {
+        chatPopup(m.display_name, m.message);
+        $("chatNavDot")?.classList.remove("hidden");
+        if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+          const notification = new Notification(`${m.display_name} · Student Chat`, {body:m.message, tag:"evergreen-chat-"+m.id});
+          notification.onclick = () => { window.focus(); showPage("chat"); notification.close(); };
+        }
+      }
+    }).subscribe();
+}
+
+$("chatJoinForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const name = $("chatDisplayName").value.trim().replace(/\s+/g," ");
+  if (name.length < 2 || name.length > 24) return showToast("Name must be 2–24 characters.");
+  chatName = name;
+  $("chatIdentity").textContent = `You are chatting as ${chatName}`;
+  $("chatJoinPanel").classList.add("hidden"); $("chatRoom").classList.remove("hidden");
+  await loadChatMessages(); startChatRealtime();
+});
+
+$("chatSendForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!chatName) return showToast("Enter the chat first.");
+  const input = $("chatMessageInput"); const message = input.value.trim();
+  if (!message) return;
+  if (message.length > 500) return showToast("Message is too long.");
+  const button = event.submitter; setBusy(button,true,"Sending...");
+  try {
+    const { error } = await db.from(CHAT_TABLE).insert({display_name:chatName,message,sender_session:chatSessionId});
+    if (error) throw error;
+    input.value = ""; chatLastActivity = Date.now();
+  } catch (error) { showToast(error.message || "Could not send message."); }
+  finally { setBusy(button,false); }
+});
+
+$("chatNotifications")?.addEventListener("click", async () => {
+  if (!("Notification" in window)) return showToast("This browser does not support notifications.");
+  const permission = await Notification.requestPermission();
+  showToast(permission === "granted" ? "Browser notifications enabled." : "Notifications were not enabled. In-site pop-ups will still work.");
+  $("chatNotifications").textContent = permission === "granted" ? "Notifications enabled ✓" : "Enable notifications";
+});
+
+/* Keep chat history short in the UI even if the cleanup task is momentarily delayed. */
+setInterval(() => {
+  if (chatName && $("chatRoom") && !$("chatRoom").classList.contains("hidden")) loadChatMessages();
+}, 15000);
+
+/* ---------- Admin content controls and moderation ---------- */
+const ADMIN_TABLES = new Set(["batches","subjects","lessons","materials"]);
+async function loadManageList() {
+  const table = $("emManageType")?.value; const target = $("emManageList");
+  if (!target || !ADMIN_TABLES.has(table)) return;
+  target.textContent = "Loading...";
+  try {
+    const result = await edgeRequest("admin-list", {table});
+    const rows = result.data || [];
+    if (!rows.length) { target.textContent = "No records found."; return; }
+    target.innerHTML = rows.map(row => {
+      const label = row.title || row.name || row.id;
+      const published = row.is_published;
+      return `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid rgba(120,140,130,.2)"><div><strong>${escapeHTML(label)}</strong><div class="em-muted">${escapeHTML(row.id)} · ${published === undefined ? "Record" : published ? "Published" : "Hidden"}</div></div><div style="display:flex;gap:7px"><button type="button" class="text-button" data-edit-id="${escapeHTML(row.id)}" data-edit-table="${table}" data-edit-title="${escapeHTML(row.title || row.name || "")}" data-edit-description="${escapeHTML(row.description || "")}">Edit</button><button type="button" class="text-button" data-toggle-id="${escapeHTML(row.id)}" data-toggle-table="${table}" data-toggle-value="${published === false ? "true" : "false"}" ${published === undefined ? "disabled" : ""}>${published === false ? "Publish" : "Hide"}</button><button type="button" class="text-button" data-delete-id="${escapeHTML(row.id)}" data-delete-table="${table}">Delete</button></div></div>`;
+    }).join("");
+  } catch (error) { target.textContent = error.message || "Could not load records."; }
+}
+
+$("emManageList")?.addEventListener("click", async event => {
+  const toggle = event.target.closest("[data-toggle-id]");
+  const del = event.target.closest("[data-delete-id]");
+  try {
+    const edit = event.target.closest("[data-edit-id]");
+    if (edit) {
+      const table = edit.dataset.editTable;
+      const currentTitle = edit.dataset.editTitle || "";
+      const nextTitle = prompt("Edit title / name:", currentTitle);
+      if (nextTitle === null) return;
+      if (!nextTitle.trim()) return showToast("Title cannot be empty.");
+      const patch = table === "subjects" ? {name:nextTitle.trim()} : {title:nextTitle.trim()};
+      if (["batches","lessons"].includes(table)) {
+        const nextDescription = prompt("Edit description (leave blank for none):", edit.dataset.editDescription || "");
+        if (nextDescription !== null) patch.description = nextDescription.trim();
+      }
+      await edgeRequest("admin-update", {table,id:edit.dataset.editId,data:patch});
+      showToast("Changes saved."); await loadManageList(); await refreshAdminLists();
+    }
+    if (toggle) {
+      await edgeRequest("admin-update", {table:toggle.dataset.toggleTable,id:toggle.dataset.toggleId,data:{is_published:toggle.dataset.toggleValue === "true"}});
+      showToast("Content visibility updated."); await loadManageList(); await loadBatches();
+    }
+    if (del) {
+      if (!confirm("Permanently delete this item and its associated uploaded files where applicable?")) return;
+      await edgeRequest("admin-delete", {table:del.dataset.deleteTable,id:del.dataset.deleteId});
+      showToast("Item deleted."); await loadManageList(); await refreshAdminLists();
+    }
+  } catch (error) { showToast(error.message || "Action failed."); }
+});
+
+async function loadAdminChat() {
+  const target = $("emChatAdminList"); if (!target) return;
+  target.textContent = "Loading messages...";
+  try {
+    const result = await edgeRequest("admin-chat-list");
+    const rows = result.data || [];
+    target.innerHTML = rows.length ? rows.map(m => `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(120,140,130,.2)"><div><strong>${escapeHTML(m.display_name)}</strong><div>${escapeHTML(m.message)}</div><small>${new Date(m.created_at).toLocaleString()}</small></div><button class="text-button" data-chat-delete="${escapeHTML(m.id)}">Delete</button></div>`).join("") : "No recent messages.";
+  } catch (error) { target.textContent = error.message || "Could not load chat messages. Apply the SQL setup first."; }
+}
+
+$("emChatAdminList")?.addEventListener("click", async event => {
+  const button = event.target.closest("[data-chat-delete]"); if (!button) return;
+  try { await edgeRequest("admin-chat-delete", {id:button.dataset.chatDelete}); showToast("Message deleted."); await loadAdminChat(); }
+  catch (error) { showToast(error.message || "Could not delete message."); }
+});
+
+async function loadStorageUsage() {
+  const label = $("emStorageText"), bar = $("emStorageBar"); if (!label || !bar) return;
+  try {
+    const result = await edgeRequest("get-storage-usage");
+    const used = Number(result.usedBytes || 0), quota = Number(result.quotaBytes || 1073741824);
+    const fmt = n => n >= 1073741824 ? (n/1073741824).toFixed(2)+" GB" : n >= 1048576 ? (n/1048576).toFixed(1)+" MB" : (n/1024).toFixed(1)+" KB";
+    label.textContent = `${fmt(used)} used of ${fmt(quota)} (${Number(result.percent || 0).toFixed(1)}%)`;
+    bar.style.width = `${Math.min(100,Number(result.percent || 0))}%`;
+  } catch (error) { label.textContent = error.message || "Storage usage unavailable."; }
+}
+
+document.addEventListener("visibilitychange", () => { if (!document.hidden && chatName) loadChatMessages(); });
